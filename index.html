@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Funkalphabet und Morse</title>
+<meta name="description" content="NATO-Alphabet, Morse, DIN 5009, Braille und Q-Schlüssel lernen – offline.">
+<meta name="theme-color" content="#1d3fb0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15246a" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Funk &amp; Morse">
+<script>window.PWA=1</script>
+<style>
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:swap;src:url(fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:swap;src:url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/barlow-condensed-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1230);--ink:light-dark(#0e1530,#eef1fb);--mut:light-dark(#4a5373,#a9b2d4);--soft:light-dark(#f2f4fa,#141d44);--line:light-dark(#d3d9ea,#2b3668);--blue:light-dark(#1d3fb0,#15246a);--blu2:light-dark(#1d3fb0,#7b97ff);--onb:light-dark(#fff,#0b1230);--red:light-dark(#d62230,#ff5a64);--yel:#f6c400;--ok:light-dark(#16824a,#43d08a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;padding-bottom:env(safe-area-inset-bottom,0px);background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Condensed",Barlow,sans-serif;line-height:1.05;margin:0;font-weight:700}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:8px 14px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.pri{background:var(--blu2);border-color:var(--blu2);color:var(--onb);font-weight:600}
+input[type=text],textarea{width:100%;font:inherit;font-size:18px;padding:12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.hint{color:var(--mut);font-size:17px}.scroll{overflow-x:auto}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="band hero"><style>
+.hero{background:var(--blue);color:#fff;padding-bottom:28px;padding-top:calc(clamp(24px,4vw,56px) + env(safe-area-inset-top,0px))}
+.hero h1{font-size:clamp(36px,6vw,52px)}
+.hero p{margin:8px 0 20px;color:#dfe6ff;max-width:62ch}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:transparent;border-color:rgba(255,255,255,.5);color:#fff}
+.tabs button[aria-pressed=true]{background:var(--yel);border-color:var(--yel);color:#0e1530;font-weight:600}
+</style>
+<div class="wrap">
+<h1>Funkalphabet &amp; Morse</h1>
+<p>NATO-Alphabet, Morsecode, deutsche Buchstabiertafel, Braille und Q-Schlüssel – mit Karten, Quiz, Hörtraining und Morsetaste.</p>
+<nav class="tabs" id="sys" aria-label="Was lernen?">
+<button data-s="nato">NATO-Alphabet</button><button data-s="morse">Morse</button><button data-s="din">DIN 5009</button><button data-s="braille">Braille</button><button data-s="q">Q-Schlüssel</button>
+</nav>
+</div>
+</header>
+
+<main class="band"><style>
+.lay{display:grid;grid-template-columns:minmax(0,1fr);gap:24px}
+@media(min-width:880px){.lay{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}}
+.modes{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
+.modes button{flex:none;border:0;background:var(--soft)}
+.modes button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.stage{border:3px solid var(--ink);border-radius:18px;padding:clamp(16px,3vw,32px);min-height:440px;position:relative}
+.flag{position:absolute;top:-3px;right:24px;width:46px;height:32px;background:linear-gradient(135deg,var(--red) 50%,var(--yel) 50%);border:3px solid var(--ink);border-top:0}
+#st{display:flex;flex-direction:column;gap:16px;min-height:100%}
+.nosel,.nosel *{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.nosel input,.nosel textarea{user-select:text;-webkit-user-select:text}
+.face{display:grid;place-content:center;justify-items:center;gap:10px;text-align:center;min-height:200px}
+.face+.face{border-top:2px dashed var(--line);padding-top:16px;min-height:150px}
+.big{font:700 clamp(96px,22vw,176px)/1 "Barlow Condensed",sans-serif}
+.word{font:700 clamp(38px,8vw,68px)/1.05 "Barlow Condensed",sans-serif;overflow-wrap:anywhere}
+.word.q{font-size:clamp(26px,5vw,42px)}
+.word2{font:600 clamp(24px,4vw,34px)/1.2 "Barlow Condensed",sans-serif;min-height:1.2em;overflow-wrap:anywhere;text-align:center}
+.mc{display:inline-flex;gap:clamp(8px,1.6vw,14px);align-items:center;flex-wrap:wrap;justify-content:center}
+.mc i{display:block;height:clamp(18px,3.4vw,28px);background:var(--red);border-radius:99px}
+.mc .dt{width:clamp(18px,3.4vw,28px)}.mc .dh{width:clamp(54px,10vw,84px)}
+.mc.sm{gap:5px}.mc.sm i{height:10px}.mc.sm .dt{width:10px}.mc.sm .dh{width:28px}
+.br{width:clamp(96px,20vw,150px);height:auto}.br.sm{width:34px}
+.br .on{fill:var(--ink)}.br .off{fill:none;stroke:var(--line);stroke-width:2}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opts button{min-height:64px;font-size:20px;font-weight:600;display:grid;place-items:center}
+.ok{border-color:var(--ok)!important;background:color-mix(in srgb,var(--ok) 18%,var(--bg))!important}
+.no{border-color:var(--red)!important;background:color-mix(in srgb,var(--red) 15%,var(--bg))!important}
+.fb{min-height:28px;text-align:center;font-weight:600;font-size:18px}
+.fb.ok,.fb.no{background:none!important;color:var(--ok)}.fb.no{color:var(--red)}
+.keys{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.keys button{font-size:22px;font-weight:600}
+.keyb{height:150px;width:100%;font:700 30px/1.1 "Barlow Condensed",sans-serif;background:var(--red);color:#fff;border:0;border-radius:18px;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .05s}
+.keyb small{font:500 15px Barlow,sans-serif;opacity:.9}
+.keyb.down{filter:brightness(.82);transform:translateY(3px)}
+.seg{display:flex;border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;border:0;border-radius:0;background:transparent}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.outs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.out{background:var(--soft);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px}
+.out p{margin:0;font-size:17px;overflow-wrap:anywhere}.out p.bt{font-size:30px;letter-spacing:2px}
+.side{display:flex;flex-direction:column;gap:16px}
+.box{background:var(--soft);border-radius:16px;padding:18px}
+.box h3{font-size:22px;margin-bottom:10px}
+label.ck{display:flex;align-items:center;gap:10px;min-height:40px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--blu2)}
+input[type=range]{width:100%;accent-color:var(--red);min-height:32px}
+.rl{display:flex;justify-content:space-between;font-size:15px;color:var(--mut);margin-top:6px}
+.score{display:flex;gap:22px}.score b{display:block;font:700 36px/1 "Barlow Condensed",sans-serif}
+.score span{font-size:14px;color:var(--mut)}
+</style>
+<div class="wrap lay">
+<section>
+<div class="modes" id="modes" role="tablist" aria-label="Übungsart"></div>
+<div class="stage"><div class="flag" aria-hidden="true"></div><div id="st"><div class="face"><div class="big">A</div></div></div></div>
+</section>
+<aside class="side">
+<div class="box"><h3>Diese Runde</h3><div class="score" id="sc"></div></div>
+<div class="box" id="bdir"><h3>Richtung</h3><div class="seg" id="dir"><button data-d="fwd" id="dfw">Zeichen → Code</button><button data-d="rev" id="drv">Code → Zeichen</button></div>
+<label class="ck"><input type="checkbox" id="auto"> Automatisch vorlesen bzw. abspielen</label></div>
+<div class="box" id="bset"><h3>Zeichensatz</h3><div id="sets"></div></div>
+<div class="box" id="bmo"><h3>Morse-Ton</h3>
+<div class="rl"><label for="wpm">Zeichentempo</label><span id="wpmv"></span></div><input type="range" id="wpm" min="5" max="40">
+<div class="rl"><label for="eff">Effektives Tempo (Farnsworth)</label><span id="effv"></span></div><input type="range" id="eff" min="3" max="40">
+<div class="rl"><label for="freq">Tonhöhe</label><span id="freqv"></span></div><input type="range" id="freq" min="400" max="1000" step="10">
+<div class="rl"><label for="vol">Lautstärke</label><span id="volv"></span></div><input type="range" id="vol" min="0.05" max="1" step="0.05">
+<div class="row" style="justify-content:flex-start;margin-top:8px"><button id="tst">Probe: PARIS</button></div>
+</div>
+</aside>
+</div>
+</main>
+
+<section class="band prog"><style>
+.prog{background:var(--soft)}
+.ph{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.ph h2{font-size:clamp(30px,4vw,42px)}
+.pstat{display:flex;gap:26px}.pstat b{font:700 40px/1 "Barlow Condensed",sans-serif;display:block}.pstat span{color:var(--mut);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.tiles button{border:0;border-radius:8px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px}
+.tiles b{font:700 24px/1 "Barlow Condensed",sans-serif}.tiles small{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+.l0{background:var(--bg)}.l1{background:light-dark(#f8cdd1,#5b2232)}.l2{background:light-dark(#ffe58a,#5c4c10)}
+.l3{background:light-dark(#c3d0f7,#273c8c)}.l4{background:light-dark(#7e99f2,#3d5cd0)}.l5{background:var(--blu2);color:var(--onb)}
+.scale{display:flex;align-items:center;gap:6px;margin-top:14px;font-size:14px;color:var(--mut);flex-wrap:wrap}
+.scale i{width:28px;height:14px;border-radius:4px;display:block}
+.ph button.warn{border-color:var(--red);color:var(--red)}
+.xfer{margin-top:18px;background:var(--bg);border-radius:12px;padding:12px 16px}
+.xfer summary{font-weight:600;cursor:pointer;min-height:36px;display:flex;align-items:center}
+.xfer>*+*{margin-top:10px}.xfer p{margin-bottom:0;max-width:70ch}
+.xfer textarea{font:16px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all}
+.filebtn{position:relative;display:inline-flex;align-items:center;min-height:44px;border:2px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;background:var(--bg)}
+.filebtn:focus-within{outline:3px solid var(--yel);outline-offset:2px}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+</style>
+<div class="wrap">
+<div class="ph"><div><h2 id="pt">Fortschritt</h2><div class="hint">Jede Kachel ist ein Zeichen. Je dunkler, desto sicherer. Schwache Zeichen kommen öfter dran.</div></div><div class="pstat" id="ps"></div></div>
+<div class="tiles" id="tl"></div>
+<div class="scale"><span>neu</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><i class="l5"></i><span>sicher</span></div>
+<div class="ph" style="margin:18px 0 0"><span class="hint">Gespeichert wird nur in diesem Browser – zum Übertragen unten sichern.</span><button id="rst">Fortschritt zurücksetzen</button></div>
+<details class="xfer" id="xfer"><summary>Fortschritt sichern oder übertragen</summary>
+<p class="hint">„Code erzeugen“ packt Fortschritt und Einstellungen aller Bereiche in einen Text. Den fügst du in der anderen Version der App oder auf einem anderen Gerät hier ein und tippst auf „Importieren“. Beim Zusammenführen gewinnt pro Zeichen der Stand mit mehr Antworten.</p>
+<div class="row" style="justify-content:flex-start"><button id="xe" class="pri">Code erzeugen</button><button id="xc">Kopieren</button><button id="xd" hidden>Als Datei speichern</button></div>
+<textarea id="xt" rows="4" spellcheck="false" autocomplete="off" aria-label="Sicherungscode" placeholder="Hier erscheint der Code – oder füge hier einen Code zum Importieren ein."></textarea>
+<div class="row" style="justify-content:flex-start"><button id="xi">Importieren</button><label class="filebtn" id="xfl" hidden>Datei laden<input type="file" id="xf" accept=".txt,.json,text/plain,application/json"></label><span id="xm" class="hint" role="status"></span></div>
+</details>
+</div>
+</section>
+
+<section class="band"><style>
+.rh h2{font-size:clamp(30px,4vw,42px)}.rh p{max-width:70ch;margin:8px 0 18px}
+.ref{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ref button{text-align:left;display:flex;flex-direction:column;gap:4px;border-radius:12px;padding:12px;min-height:110px}
+.ref b{font:700 34px/1 "Barlow Condensed",sans-serif}.ref span{font-weight:600;overflow-wrap:anywhere}.ref small{color:var(--mut);font-size:14px}
+</style>
+<div class="wrap">
+<div class="rh"><h2 id="rt">Übersicht</h2><p class="hint" id="rn"></p></div>
+<div class="ref" id="ref"></div>
+</div>
+</section>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const on=(s,f)=>{const e=$(s);if(e)e.onclick=f};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const rand=a=>a[Math.floor(Math.random()*a.length)];
+const keyOf=c=>c==='ß'?'ß':c.toUpperCase();
+
+/* ---------- Daten ---------- */
+const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),DG='0123456789'.split('');
+const NW='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
+const NH='AL-fah BRAH-voh TSCHAR-lie DELL-tah ECK-oh FOX-trott GOLF ho-TELL IN-di-ah DSCHU-li-ett KI-loh LI-mah MEIK no-WEMM-ber OSS-kah pah-PAH ke-BECK RO-mi-oh si-ÄR-rah TENG-go JU-ni-form WICK-tah UISS-ki ECKS-reh JENG-ki SU-luh'.split(' ');
+const NDW='Zero One Two Three Four Five Six Seven Eight Nine'.split(' ');
+const NDH='SI-ro|UANN|TUH|TRIE (Tree)|FOU-er (Fower)|FEIF (Fife)|SIX|SÄ-wenn|EIT|NEI-ner (Niner)'.split('|');
+const NALT={A:['alpha'],J:['juliet'],W:['whisky'],X:['xray'],3:['tree'],4:['fower'],5:['fife'],9:['niner']};
+const MC={A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',
+0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.',
+'.':'.-.-.-',',':'--..--','?':'..--..','/':'-..-.','=':'-...-','+':'.-.-.','-':'-....-','@':'.--.-.',"'":'.----.',':':'---...','(':'-.--.',')':'-.--.-','!':'-.-.--',';':'-.-.-.','"':'.-..-.',
+'Ä':'.-.-','Ö':'---.','Ü':'..--','ß':'...--..'};
+const RC=Object.fromEntries(Object.entries(MC).map(([k,v])=>[v,k]));
+const DN='Aachen Berlin Chemnitz Düsseldorf Essen Frankfurt Goslar Hamburg Ingelheim Jena Köln Leipzig München Nürnberg Offenbach Potsdam Quickborn Rostock Salzwedel Tübingen Unna Völklingen Wuppertal Xanten Ypsilon Zwickau'.split(' ');
+const DO='Anton Berta Cäsar Dora Emil Friedrich Gustav Heinrich Ida Julius Kaufmann Ludwig Martha Nordpol Otto Paula Quelle Richard Samuel Theodor Ulrich Viktor Wilhelm Xanthippe Ypsilon Zacharias'.split(' ');
+const DU=[['Ä','Umlaut Aachen','Ärger'],['Ö','Umlaut Offenbach','Ökonom'],['Ü','Umlaut Unna','Übermut'],['ß','Eszett','Eszett']];
+const BD={A:'1',B:'12',C:'14',D:'145',E:'15',F:'124',G:'1245',H:'125',I:'24',J:'245',K:'13',L:'123',M:'134',N:'1345',O:'135',P:'1234',Q:'12345',R:'1235',S:'234',T:'2345',U:'136',V:'1236',W:'2456',X:'1346',Y:'13456',Z:'1356','Ä':'345','Ö':'246','Ü':'1256','ß':'2346'};
+const QC=[['QRG','Genaue Frequenz'],['QRL','Frequenz belegt / ich bin beschäftigt'],['QRM','Störung durch andere Sender'],['QRN','Atmosphärische Störungen'],['QRO','Sendeleistung erhöhen'],['QRP','Sendeleistung verringern'],['QRQ','Schneller geben'],['QRS','Langsamer geben'],['QRT','Sendebetrieb einstellen'],['QRV','Ich bin bereit'],['QRX','Bitte warten'],['QRZ','Wer ruft mich?'],['QSB','Signalstärke schwankt (Fading)'],['QSK','Mithören zwischen den Zeichen'],['QSL','Empfang bestätigt'],['QSO','Funkverbindung'],['QSY','Frequenz wechseln'],['QTH','Standort'],['QTR','Genaue Uhrzeit']];
+const uni=d=>String.fromCharCode(0x2800+[...d].reduce((a,n)=>a|(1<<(n-1)),0));
+
+const SYS={
+nato:{t:'NATO-Alphabet',g:['L','D'],fw:'Buchstabe → Wort',rv:'Wort → Buchstabe',
+ items:[...AZ.map((k,i)=>({k,v:NW[i],h:NH[i],a:NALT[k],g:'L'})),...DG.map((k,i)=>({k,v:NDW[i],h:NDH[i],a:NALT[k],g:'D'}))],
+ note:'ICAO/NATO-Schreibweise: Alfa und Juliett statt Alpha und Juliet, damit die Aussprache international eindeutig bleibt. Ziffern spricht man im Funk als Tree, Fower, Fife und Niner. Die Lautschrift ist eingedeutscht; antippen spielt die Aussprache ab.'},
+morse:{t:'Morsecode',g:['L','D','P','U'],fw:'Zeichen → Morse',rv:'Morse → Zeichen',
+ items:Object.entries(MC).map(([k,v])=>({k,v,g:/^[A-Z]$/.test(k)?'L':/^\d$/.test(k)?'D':'ÄÖÜß'.includes(k)?'U':'P'})),
+ note:'Ein Strich ist drei Punkte lang. Pause innerhalb eines Zeichens: 1 Punktlänge, zwischen Buchstaben 3, zwischen Wörtern 7. Ä, Ö, Ü und ß sind deutsche Erweiterungen. Lerne nach Gehör, nicht nach Bild – dafür ist das Hörtraining da.'},
+din:{t:'DIN 5009',g:['L','U'],fw:'Buchstabe → Stadt',rv:'Stadt → Buchstabe',
+ items:[...AZ.map((k,i)=>({k,v:DN[i],o:DO[i],g:'L'})),...DU.map(([k,v,o])=>({k,v,o,g:'U'}))],
+ note:'Seit 2022 buchstabiert DIN 5009 mit Städtenamen. Die frühere Tafel mit Vornamen steht klein darunter, weil man sie am Telefon noch oft hört. Sch wird nicht mehr eigens buchstabiert.'},
+braille:{t:'Braille',g:['L','U'],fw:'Buchstabe → Punkte',rv:'Punkte → Buchstabe',
+ items:[...AZ,'Ä','Ö','Ü','ß'].map(k=>({k,v:BD[k],g:k.length===1&&/[A-Z]/.test(k)?'L':'U'})),
+ note:'Sechs Punkte in zwei Spalten: links 1–3, rechts 4–6, jeweils von oben nach unten. Ziffern sind die Zeichen a bis j mit vorangestelltem Zahlzeichen ⠼. Umlaute nach deutscher Basisschrift.'},
+q:{t:'Q-Schlüssel',g:[],fw:'Code → Bedeutung',rv:'Bedeutung → Code',
+ items:QC.map(([k,v])=>({k,v,g:'Q'})),
+ note:'Q-Schlüssel sind im Amateur- und Seefunk gebräuchlich. Mit Fragezeichen werden sie zur Frage: QTH? heißt »Wo ist dein Standort?«. Antippen spielt den Code als Morse ab.'}
+};
+const MODES={karten:'Lernkarten',quiz:'Quiz',tippen:'Eintippen',hoeren:'Hörtraining',taste:'Morsetaste',ueb:'Übersetzer'};
+const SETN={L:'Buchstaben',D:'Ziffern',P:'Satzzeichen',U:'Umlaute & ß'};
+const KOCH='KMURESNAPTLWI.JZ=FOY,VG5/Q92H38B?47C1D60X'.split('');
+const WORDS='CQ DE QTH QSL RST TEST NAME FUNK MORSE HALLO ANTENNE SENDER WETTER BERLIN PARIS SOS 73 TNX GM GN FB HAM RIG DL1ABC DK7ZZ OE3XYZ HB9TST DJ2QV'.split(' ');
+const TW='E T A N I M S O K R SOS CQ DE TEST PARIS MORSE FUNK HALLO QTH 73'.split(' ');
+
+/* ---------- Zustand ---------- */
+const KEY='funkmorse.v1';
+let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const S=Object.assign({sys:'nato',mode:{},dir:'fwd',sets:{L:true,D:false,P:false,U:false},wpm:20,eff:12,freq:650,vol:.5,kw:12,koch:2,auto:true,th:true,tx:'SOS Hallo Welt',st:{}},saved);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const sess={ok:0,n:0,streak:0};
+let gen=0,acted=false,last='';
+const later=(f,ms)=>{const g=gen;setTimeout(()=>{if(g===gen)f()},ms)};
+const sys=()=>SYS[S.sys],items=()=>sys().items;
+const modeList=()=>S.sys==='morse'?['quiz','karten','tippen','hoeren','taste','ueb']:['quiz','karten','tippen','ueb'];
+const mode=()=>{const m=S.mode[S.sys];return modeList().includes(m)?m:'quiz'};
+function pool(){const g=sys().g;if(!g.length)return items();let p=items().filter(i=>S.sets[i.g]);return p.length?p:items().filter(i=>i.g===g[0])}
+const sk=(i,d)=>S.sys+':'+i.k+':'+d;
+const box=(i,d)=>(S.st[sk(i,d)]||{}).b||0;
+function grade(i,d,ok){const k=sk(i,d),r=S.st[k]||(S.st[k]={b:0,n:0,c:0});r.n++;if(ok){r.c++;r.b=Math.min(5,r.b+1)}else r.b=r.b>1?1:0;tally(ok);save();drawProg()}
+function tally(ok){sess.n++;if(ok){sess.ok++;sess.streak++}else sess.streak=0;score()}
+function pick(p,d){const c=p.length>1?p.filter(i=>i.k!==last):p;const w=c.map(i=>2**(5-box(i,d)));let r=Math.random()*w.reduce((a,b)=>a+b,0),x=c[c.length-1];for(let j=0;j<c.length;j++){r-=w[j];if(r<=0){x=c[j];break}}last=x.k;return x}
+
+/* ---------- Darstellung ---------- */
+const mcH=(c,cl='')=>`<span class="mc ${cl}" aria-label="${esc(pretty(c))}">${[...c].map(s=>s==='.'?'<i class="dt"></i>':'<i class="dh"></i>').join('')}</span>`;
+const pretty=c=>[...c].map(s=>s==='.'?'·':'−').join(' ');
+const bsvg=(d,cl='')=>`<svg class="br ${cl}" viewBox="0 0 40 60" role="img" aria-label="Punkte ${[...d].join(', ')}">${[1,2,3,4,5,6].map(n=>{const on=d.includes(n);return`<circle cx="${n<4?12:28}" cy="${[12,30,48][(n-1)%3]}" r="${on?7.5:5}" class="${on?'on':'off'}"/>`}).join('')}</svg>`;
+const showK=i=>S.sys==='q'?`<div class="word">${esc(i.k)}</div>`:`<div class="big">${esc(i.k)}</div>`;
+function showV(i){switch(S.sys){
+ case 'nato':return`<div class="word">${esc(i.v)}</div><div class="hint">${esc(i.h)}</div>`;
+ case 'morse':return mcH(i.v)+`<div class="hint">${pretty(i.v)}</div>`;
+ case 'din':return`<div class="word">${esc(i.v)}</div><div class="hint">früher: ${esc(i.o)}</div>`;
+ case 'braille':return bsvg(i.v)+`<div class="hint">Punkte ${[...i.v].join('-')}</div>`;
+ default:return`<div class="word q">${esc(i.v)}</div>`}}
+function optV(i){switch(S.sys){case 'morse':return mcH(i.v,'sm');case 'braille':return bsvg(i.v,'sm');case 'q':return`<span style="font-size:16px;font-weight:500">${esc(i.v)}</span>`;default:return esc(i.v)}}
+function plain(i){switch(S.sys){case 'morse':return pretty(i.v);case 'braille':return'Punkte '+[...i.v].join('-');default:return i.v}}
+const stage=h=>{$('#st').innerHTML=h};
+const fb=(t,ok)=>{const e=$('#fb');if(e){e.textContent=t;e.className='fb '+(ok?'ok':'no')}};
+const snd=()=>S.sys==='braille'?'':'<button id="snd">Anhören</button>';
+
+/* ---------- Ton & Sprache ---------- */
+let ac=null,nodes=[];
+function audio(){if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}
+function stopAll(){nodes.forEach(n=>{try{n.stop()}catch(e){}});nodes=[]}
+function timing(){const c=S.wpm,e=Math.min(S.eff,c),u=1.2/c;if(e>=c)return{u,lg:3*u,wg:7*u};const ta=(60*c-37.2*e)/(c*e);return{u,lg:3*ta/19,wg:7*ta/19}}
+function playCodes(list){try{stopAll();const a=audio(),{u,lg,wg}=timing(),o=a.createOscillator(),g=a.createGain();o.frequency.value=S.freq;g.gain.value=0;o.connect(g);g.connect(a.destination);let t=a.currentTime+.06;o.start(t);
+ list.forEach(code=>{if(!code){t+=wg-lg;return}[...code].forEach((s,j)=>{const d=s==='.'?u:3*u;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(S.vol,t+.004);g.gain.setValueAtTime(S.vol,t+d-.004);g.gain.linearRampToValueAtTime(0,t+d);t+=d+(j<code.length-1?u:0)});t+=lg});
+ o.stop(t+.05);nodes.push(o)}catch(e){}}
+const textCodes=t=>t.trim().split(/\s+/).flatMap((w,wi)=>[...(wi?[null]:[]),...[...w].map(c=>MC[keyOf(c)]).filter(Boolean)]);
+function say(t,lang){try{speechSynthesis.cancel();const m=new SpeechSynthesisUtterance(t);m.lang=lang;m.rate=.9;speechSynthesis.speak(m)}catch(e){}}
+function sound(i){if(S.sys==='morse')playCodes([i.v]);else if(S.sys==='q')playCodes(textCodes(i.k));else if(S.sys==='nato')say(i.v,'en-US');else if(S.sys==='din')say(i.v,'de-DE')}
+const auto=i=>{if(S.auto&&acted)sound(i)};
+
+/* ---------- Modi ---------- */
+function vKarten(){const d=S.dir,i=pick(pool(),d);
+ stage(`<div class="face">${d==='fwd'?showK(i):showV(i)}</div><div class="face" id="bk" hidden>${d==='fwd'?showV(i):showK(i)}</div><div class="fb" id="fb">Weißt du die Antwort? Dann umdrehen.</div><div class="row" id="ctl"><button class="pri" id="flip">Umdrehen</button>${snd()}</div>`);
+ $('#fb').className='fb hint';
+ if(d==='rev')auto(i);
+ on('#snd',()=>sound(i));
+ on('#flip',()=>{$('#bk').hidden=false;$('#fb').textContent='';if(d==='fwd')auto(i);
+  $('#ctl').innerHTML=`<button id="no">Nicht gewusst</button><button class="pri" id="yes">Gewusst</button>${snd()}`;
+  on('#no',()=>{grade(i,d,false);vKarten()});on('#yes',()=>{grade(i,d,true);vKarten()});on('#snd',()=>sound(i))});
+}
+function vQuiz(){const d=S.dir,p=pool(),i=pick(p,d);
+ let o=shuffle(p.filter(x=>x.k!==i.k)).slice(0,3);
+ if(o.length<3)o=o.concat(shuffle(items().filter(x=>x.k!==i.k&&!o.includes(x))).slice(0,3-o.length));
+ o=shuffle([i,...o]);
+ stage(`<div class="face">${d==='fwd'?showK(i):showV(i)}</div><div class="opts" id="op">${o.map((x,n)=>`<button data-n="${n}">${d==='fwd'?optV(x):esc(x.k)}</button>`).join('')}</div><div class="fb" id="fb"></div><div class="row" id="ctl">${snd()}<button id="skip">Überspringen</button></div>`);
+ if(d==='rev')auto(i);
+ on('#snd',()=>sound(i));on('#skip',vQuiz);
+ let done=false;
+ $$('#op button').forEach(b=>b.onclick=()=>{if(done)return;done=true;const ok=o[+b.dataset.n]===i;b.classList.add(ok?'ok':'no');if(!ok)$$('#op button')[o.indexOf(i)].classList.add('ok');
+  grade(i,d,ok);fb(ok?'Richtig!':`Falsch – ${i.k} = ${plain(i)}`,ok);if(d==='fwd')auto(i);
+  if(ok)later(vQuiz,900);else{$('#ctl').innerHTML=`${snd()}<button class="pri" id="nx">Weiter</button>`;on('#snd',()=>sound(i));on('#nx',vQuiz);$('#nx').focus()}});
+}
+const norm=s=>s.toLowerCase().normalize('NFC').replace(/[^a-z0-9äöüß]/g,'');
+const cnorm=s=>s.replace(/[·•*]/g,'.').replace(/[−–—_]/g,'-').replace(/[^.-]/g,'');
+function vTippen(){let d=S.dir;if(S.sys==='braille'||S.sys==='q')d='rev';const i=pick(pool(),d),code=S.sys==='morse'&&d==='fwd';
+ stage(`<div class="face">${d==='fwd'?showK(i):showV(i)}</div>
+ <form id="tf" class="row"><input type="text" id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${code?'z. B. .-':d==='rev'?(S.sys==='q'?'Code, z. B. QTH':'Zeichen'):'Antwort'}" style="flex:1 1 200px" aria-label="Antwort"><button class="pri">Prüfen</button></form>
+ ${code?'<div class="row"><button type="button" id="kd" style="font-size:26px;min-width:64px">·</button><button type="button" id="kh" style="font-size:26px;min-width:64px">−</button><button type="button" id="kb" style="min-width:64px">Löschen</button></div>':''}
+ <div class="fb" id="fb"></div><div class="row" id="ctl">${snd()}<button id="skip">Überspringen</button></div>`);
+ if(d==='rev')auto(i);
+ const ti=$('#ti');if(acted)ti.focus({preventScroll:true});
+ on('#snd',()=>sound(i));on('#skip',vTippen);
+ if(code){on('#kd',()=>{ti.value+='.'});on('#kh',()=>{ti.value+='-'});on('#kb',()=>{ti.value=ti.value.slice(0,-1)})}
+ let done=false;
+ $('#tf').onsubmit=e=>{e.preventDefault();if(done){vTippen();return}const a=ti.value;if(!a.trim())return;done=true;
+  const ok=code?cnorm(a)===i.v:d==='rev'?a.trim().toLowerCase()===i.k.toLowerCase():[i.v,...(i.a||[])].some(x=>norm(x)===norm(a));
+  grade(i,d,ok);ti.classList.add(ok?'ok':'no');fb(ok?'Richtig!':`Richtig wäre: ${d==='rev'?i.k:plain(i)}`,ok);if(d==='fwd')auto(i);
+  if(ok)later(vTippen,900);else{$('#ctl').innerHTML=`${snd()}<button class="pri" id="nx">Weiter</button>`;on('#snd',()=>sound(i));on('#nx',vTippen)}};
+}
+const H={sub:'z',cur:null,hist:[],w:null};
+function vHoeren(){stage(`<div class="seg" id="hs" style="align-self:center;width:min(100%,380px)"><button data-h="z">Einzelzeichen</button><button data-h="w">Wörter &amp; Rufzeichen</button></div><div id="hz" style="display:flex;flex-direction:column;gap:16px"></div>`);
+ $$('#hs button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.h===H.sub);b.onclick=()=>{H.sub=b.dataset.h;vHoeren()}});
+ H.sub==='z'?hz():hw()}
+const hacc=()=>{const n=H.hist.length;return n?`Trefferquote der letzten ${n}: ${Math.round(H.hist.filter(Boolean).length/n*100)} %`:'Ab 90 % bei 20 Versuchen kommt ein neues Zeichen dazu.'};
+function hz(){const set=KOCH.slice(0,S.koch);
+ $('#hz').innerHTML=`<div class="face" style="min-height:160px"><div class="hint">Koch-Methode · Stufe ${S.koch-1} · ${set.length} Zeichen · neu: <b>${esc(set[set.length-1])}</b></div><button class="pri" id="hp" style="font-size:22px;padding:12px 34px">Abspielen</button><div class="hint" id="hq">${hacc()}</div></div>
+ <div class="keys" id="hk">${set.map(c=>`<button data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><div class="fb" id="fb"></div>
+ <div class="row"><button id="hm">Stufe −</button><button id="hpl">Stufe +</button></div>`;
+ const next=()=>{H.cur=Math.random()<.35?set[set.length-1]:rand(set);playCodes([MC[H.cur]])};
+ on('#hp',()=>{if(!H.cur)next();else playCodes([MC[H.cur]])});
+ on('#hm',()=>{S.koch=Math.max(2,S.koch-1);H.hist=[];H.cur=null;save();hz()});
+ on('#hpl',()=>{S.koch=Math.min(KOCH.length,S.koch+1);H.hist=[];H.cur=null;save();hz()});
+ $$('#hk button').forEach(b=>b.onclick=()=>{if(!H.cur){fb('Erst auf Abspielen tippen.',false);return}const ok=b.dataset.c===H.cur;
+  b.classList.add(ok?'ok':'no');H.hist.push(ok);if(H.hist.length>20)H.hist.shift();tally(ok);fb(ok?'Richtig!':`Das war ${H.cur}  (${pretty(MC[H.cur])})`,ok);H.cur=null;
+  if(H.hist.length>=20&&H.hist.filter(Boolean).length>=18&&S.koch<KOCH.length){S.koch++;H.hist=[];save();later(()=>{hz();fb(`Stark! Neues Zeichen: ${KOCH[S.koch-1]}`,true);playCodes([MC[KOCH[S.koch-1]],null,MC[KOCH[S.koch-1]]])},900);return}
+  $('#hq').textContent=hacc();later(()=>{$$('#hk button').forEach(x=>x.classList.remove('ok','no'));next()},ok?700:1600)});
+}
+function hw(){if(!H.w)H.w=rand(WORDS);
+ $('#hz').innerHTML=`<div class="face" style="min-height:140px"><button class="pri" id="wp" style="font-size:22px;padding:12px 34px">Abspielen</button><div class="hint">${S.wpm} WpM, effektiv ${Math.min(S.eff,S.wpm)} WpM – Tempo rechts einstellbar</div></div>
+ <form id="wf" class="row"><input id="wi" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Was hast du gehört?" style="flex:1 1 200px" aria-label="Gehörtes Wort"><button class="pri">Prüfen</button></form>
+ <div class="fb" id="fb"></div><div class="row"><button id="wn">Neues Wort</button><button id="ws">Auflösen</button></div>`;
+ const nw=()=>{H.w=rand(WORDS.filter(x=>x!==H.w));hw();playCodes(textCodes(H.w))};
+ on('#wp',()=>playCodes(textCodes(H.w)));on('#wn',nw);on('#ws',()=>fb(`${H.w}  ·  ${textCodes(H.w).map(pretty).join('   ')}`,false));
+ $('#wf').onsubmit=e=>{e.preventDefault();const a=$('#wi').value;if(!a.trim())return;const ok=norm(a)===norm(H.w);tally(ok);fb(ok?'Richtig!':`Leider nein – es war ${H.w}`,ok);$('#wi').classList.add(ok?'ok':'no');later(nw,ok?900:2200)};
+}
+const T={sym:'',text:'',down:0,t1:0,t2:0,o:null,g:null,target:''};
+const mcWord=w=>[...w].map(c=>MC[keyOf(c)]?mcH(MC[keyOf(c)],'sm'):'').join('<span style="display:inline-block;width:18px"></span>');
+function vTaste(){T.target=rand(TW.filter(x=>x!==T.target));T.sym='';T.text='';clearTimeout(T.t1);clearTimeout(T.t2);
+ stage(`<div class="face" style="min-height:150px"><div class="hint">Gib dieses Wort:</div><div class="word">${esc(T.target)}</div><div id="tm" ${S.th?'':'hidden'}>${mcWord(T.target)}</div></div>
+ <div><div id="tsym" class="row" style="min-height:28px"></div><div id="ttext" class="word2"></div><div class="fb" id="fb"></div></div>
+ <button id="key" class="keyb" aria-label="Morsetaste">Taste<br><small>gedrückt halten · am Rechner auch Leertaste</small></button>
+ <div><div class="rl"><label for="kw">Tastentempo</label><span id="kwv">${S.kw} WpM</span></div><input type="range" id="kw" min="5" max="30" value="${S.kw}"></div>
+ <div class="row"><button id="tc">Löschen</button><button id="tn">Anderes Wort</button><label class="ck"><input type="checkbox" id="th" ${S.th?'checked':''}> Morsezeichen zeigen</label></div>`);
+ const k=$('#key');
+ k.onpointerdown=e=>{e.preventDefault();try{k.setPointerCapture(e.pointerId)}catch(x){}tOn()};k.onpointerup=tOff;k.onpointercancel=tOff;k.oncontextmenu=e=>e.preventDefault();k.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
+ $('#kw').oninput=e=>{S.kw=+e.target.value;$('#kwv').textContent=S.kw+' WpM';save()};
+ $('#th').onchange=e=>{S.th=e.target.checked;$('#tm').hidden=!S.th;save()};
+ on('#tc',()=>{T.sym='';T.text='';tDraw()});on('#tn',vTaste);
+}
+function tOn(){if(T.down)return;try{getSelection().removeAllRanges()}catch(e){}clearTimeout(T.t1);clearTimeout(T.t2);T.down=performance.now();$('#key')?.classList.add('down');
+ try{const a=audio(),o=a.createOscillator(),g=a.createGain();o.frequency.value=S.freq;g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(S.vol,a.currentTime+.005);o.connect(g);g.connect(a.destination);o.start();T.o=o;T.g=g}catch(e){}}
+function tOff(){if(!T.down)return;const dur=performance.now()-T.down;T.down=0;$('#key')?.classList.remove('down');
+ try{T.g.gain.setTargetAtTime(0,ac.currentTime,.004);T.o.stop(ac.currentTime+.05)}catch(e){}
+ const u=1200/S.kw;T.sym+=dur<2*u?'.':'-';tDraw();
+ T.t1=setTimeout(()=>{T.text+=RC[T.sym]||'?';T.sym='';tDraw();tCheck();T.t2=setTimeout(()=>{if(T.text&&!T.text.endsWith(' ')){T.text+=' ';tDraw()}},4.5*u)},2.5*u)}
+function tDraw(){const s=$('#tsym'),t=$('#ttext');if(!s)return;s.innerHTML=T.sym?mcH(T.sym,'sm')+`<span class="hint">${pretty(T.sym)}</span>`:'';t.textContent=T.text}
+function tCheck(){const t=T.text.replace(/\s/g,''),w=T.target;if(t.endsWith(w)){tally(true);fb('Sauber gegeben!',true);later(vTaste,1100)}else if(t.length>=w.length+3&&!w.startsWith(t.slice(-1))){fb('Nicht ganz – Löschen und neu ansetzen.',false)}}
+function vUeb(){stage(`<label for="tx"><b>Text eingeben</b></label><textarea id="tx" rows="3">${esc(S.tx)}</textarea><div class="outs" id="outs"></div>
+ <label for="mx"><b>Morse entschlüsseln</b><br><span class="hint">Punkt und Strich, Leerzeichen zwischen Zeichen, / zwischen Wörtern</span></label>
+ <input type="text" id="mx" value="... --- ... / -.-. --.-" autocomplete="off" spellcheck="false"><div class="word2" id="mo"></div>`);
+ const tx=$('#tx'),mx=$('#mx');
+ const upd=()=>{const t=tx.value;S.tx=t;save();
+  const nm=Object.fromEntries(SYS.nato.items.map(i=>[i.k,i.v])),dm=Object.fromEntries(SYS.din.items.map(i=>[i.k,i.v]));
+  const words=t.trim().split(/\s+/).filter(Boolean);
+  const O=[['NATO',words.map(w=>[...w].map(c=>nm[keyOf(c)]||c).join(' ')).join(' / ')],
+   ['DIN 5009',words.map(w=>[...w].map(c=>dm[keyOf(c)]||c).join(' ')).join(' / ')],
+   ['Morse',words.map(w=>[...w].map(c=>MC[keyOf(c)]||'?').join(' ')).join(' / ')],
+   ['Braille',[...t].map(c=>{const k=keyOf(c);if(/\d/.test(c))return'⠼'+uni(BD['JABCDEFGHI'[+c]]);return BD[k]?uni(BD[k]):c}).join('')]];
+  $('#outs').innerHTML=O.map(([h,v],n)=>`<div class="out"><h3>${h}</h3><p class="${h==='Braille'?'bt':''}">${esc(v)}</p><div class="row" style="justify-content:flex-start">${h==='Morse'?'<button id="mp">Abspielen</button><button id="ms">Stopp</button>':''}<button data-cp="${n}">Kopieren</button></div></div>`).join('');
+  on('#mp',()=>playCodes(textCodes(t)));on('#ms',stopAll);
+  $$('[data-cp]').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(O[+b.dataset.cp][1]);b.textContent='Kopiert'}catch(e){b.textContent='Nicht erlaubt'}})};
+ const dec=()=>{$('#mo').textContent=cnorm(mx.value)?mx.value.trim().split(/\s*\/\s*|\s{3,}/).map(w=>w.split(/\s+/).filter(Boolean).map(c=>RC[cnorm(c)]||'?').join('')).join(' '):''};
+ tx.oninput=upd;mx.oninput=dec;upd();dec();
+}
+const VIEWS={karten:vKarten,quiz:vQuiz,tippen:vTippen,hoeren:vHoeren,taste:vTaste,ueb:vUeb};
+
+/* ---------- Seitenteile ---------- */
+function score(){$('#sc').innerHTML=`<div><b>${sess.ok}</b><span>richtig</span></div><div><b>${sess.n}</b><span>Versuche</span></div><div><b>${sess.streak}</b><span>Serie</span></div>`}
+const lvl=i=>Math.ceil((box(i,'fwd')+box(i,'rev'))/2);
+function drawProg(){const it=items();let n=0,c=0;it.forEach(i=>['fwd','rev'].forEach(d=>{const r=S.st[sk(i,d)];if(r){n+=r.n;c+=r.c}}));
+ const sure=it.filter(i=>lvl(i)>=4).length;
+ $('#pt').textContent='Fortschritt: '+sys().t;
+ $('#ps').innerHTML=`<div><b>${sure}<span style="font-size:22px;color:var(--mut)"> / ${it.length}</span></b><span>sicher</span></div><div><b>${n?Math.round(c/n*100)+' %':'–'}</b><span>Trefferquote</span></div><div><b>${n}</b><span>Antworten</span></div>`;
+ $('#tl').innerHTML=it.map((i,n)=>`<button class="l${lvl(i)}" data-i="${n}" title="${esc(i.k+' – '+plain(i))}"><b>${esc(i.k)}</b><small>${S.sys==='morse'?esc(pretty(i.v)):S.sys==='braille'?uni(i.v):esc(S.sys==='q'?'':i.v)}</small></button>`).join('');
+ $$('#tl button').forEach(b=>b.onclick=()=>sound(it[+b.dataset.i]));
+ const r=$('#rst');r.textContent=`${sys().t}: Fortschritt zurücksetzen`;r.classList.remove('warn')}
+function drawRef(){const it=items();$('#rt').textContent='Übersicht: '+sys().t;$('#rn').textContent=sys().note;
+ $('#ref').innerHTML=it.map((i,n)=>{let v,s='';switch(S.sys){case 'nato':v=esc(i.v);s=esc(i.h);break;case 'morse':v=mcH(i.v,'sm');s=pretty(i.v);break;case 'din':v=esc(i.v);s='früher: '+esc(i.o);break;case 'braille':v=bsvg(i.v,'sm');s='Punkte '+[...i.v].join('-');break;default:v=esc(i.v)}
+  return`<button data-i="${n}"><b>${esc(i.k)}</b><span>${v}</span>${s?`<small>${s}</small>`:''}</button>`}).join('');
+ $$('#ref button').forEach(b=>b.onclick=()=>sound(it[+b.dataset.i]))}
+function drawSide(){const s=sys();
+ $('#dfw').textContent=s.fw;$('#drv').textContent=s.rv;
+ $$('#dir button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===S.dir));
+ $('#bdir').hidden=['hoeren','taste','ueb'].includes(mode());
+ $('#bset').hidden=!s.g.length||['hoeren','taste','ueb'].includes(mode());
+ $('#sets').innerHTML=s.g.map(g=>`<label class="ck"><input type="checkbox" data-g="${g}" ${S.sets[g]?'checked':''}> ${SETN[g]} <span class="hint" style="font-size:14px">(${s.items.filter(i=>i.g===g).length})</span></label>`).join('');
+ $$('#sets input').forEach(c=>c.onchange=()=>{S.sets[c.dataset.g]=c.checked;save();view()});
+ $('#bmo').hidden=!(S.sys==='morse'||S.sys==='q');
+ [['wpm',' WpM'],['eff',' WpM'],['freq',' Hz'],['vol','']].forEach(([id,u])=>{$('#'+id).value=S[id];$('#'+id+'v').textContent=id==='vol'?Math.round(S.vol*100)+' %':id==='eff'&&S.eff>=S.wpm?'wie Zeichentempo':S[id]+u});
+ $('#auto').checked=S.auto}
+function view(){gen++;stopAll();$('.stage').classList.toggle('nosel',mode()!=='ueb');VIEWS[mode()]()}
+function render(){
+ $$('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.sys));
+ $('#modes').innerHTML=modeList().map(m=>`<button role="tab" data-m="${m}" aria-pressed="${m===mode()}">${MODES[m]}</button>`).join('');
+ $$('#modes button').forEach(b=>b.onclick=()=>{S.mode[S.sys]=b.dataset.m;save();render()});
+ drawSide();view();drawProg();drawRef();score()}
+
+/* ---------- Ereignisse ---------- */
+$$('#sys button').forEach(b=>b.onclick=()=>{S.sys=b.dataset.s;last='';save();if(location.hash!=='#'+S.sys)location.hash=S.sys;render()});
+$$('#dir button').forEach(b=>b.onclick=()=>{S.dir=b.dataset.d;save();drawSide();view()});
+$('#auto').onchange=e=>{S.auto=e.target.checked;save()};
+['wpm','eff','freq','vol'].forEach(id=>$('#'+id).oninput=e=>{S[id]=+e.target.value;save();drawSide()});
+on('#tst',()=>playCodes(textCodes('PARIS')));
+let rt=0;on('#rst',()=>{const r=$('#rst');if(!r.classList.contains('warn')){r.classList.add('warn');r.textContent='Wirklich löschen? Nochmal tippen';clearTimeout(rt);rt=setTimeout(drawProg,4000);return}
+ Object.keys(S.st).forEach(k=>{if(k.startsWith(S.sys+':'))delete S.st[k]});save();drawProg()});
+/* ---------- Export / Import ---------- */
+const PFX='FUNKMORSE1:';
+function b64e(t){const b=new TextEncoder().encode(t);let r='';for(let i=0;i<b.length;i+=8192)r+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(r)}
+function b64d(t){const r=atob(t);return new TextDecoder().decode(Uint8Array.from(r,c=>c.charCodeAt(0)))}
+function exportCode(){const{st,koch,wpm,eff,freq,vol,kw,sets,dir,auto,th}=S;return PFX+b64e(JSON.stringify({v:1,at:Date.now(),st,koch,wpm,eff,freq,vol,kw,sets,dir,auto,th}))}
+function importCode(txt){const t=txt.replace(/\s+/g,'');const o=t.startsWith(PFX)?JSON.parse(b64d(t.slice(PFX.length))):JSON.parse(txt);
+ if(!o||typeof o.st!=='object'||!o.st)throw new Error('ungültig');
+ let n=0;for(const[k,r]of Object.entries(o.st)){if(!r||typeof r.b!=='number'||!/^(nato|morse|din|braille|q):/.test(k))continue;const c=S.st[k];if(!c||(+r.n||0)>(c.n||0)){S.st[k]={b:Math.max(0,Math.min(5,r.b|0)),n:Math.max(0,r.n|0),c:Math.max(0,r.c|0)};n++}}
+ const num=(k,lo,hi)=>{if(typeof o[k]==='number'&&o[k]>=lo&&o[k]<=hi)S[k]=o[k]};
+ num('wpm',5,40);num('eff',3,40);num('freq',400,1000);num('vol',.05,1);num('kw',5,30);
+ if(typeof o.koch==='number')S.koch=Math.min(KOCH.length,Math.max(S.koch,o.koch|0));
+ if(o.sets&&typeof o.sets==='object')for(const g of['L','D','P','U'])if(typeof o.sets[g]==='boolean')S.sets[g]=o.sets[g];
+ if(o.dir==='fwd'||o.dir==='rev')S.dir=o.dir;if(typeof o.auto==='boolean')S.auto=o.auto;if(typeof o.th==='boolean')S.th=o.th;
+ save();render();return n}
+const xm=t=>{$('#xm').textContent=t};
+on('#xe',()=>{$('#xt').value=exportCode();xm('Code erzeugt – jetzt kopieren.')});
+on('#xc',async()=>{const x=$('#xt');if(!x.value.trim().startsWith(PFX))x.value=exportCode();try{await navigator.clipboard.writeText(x.value);xm('In die Zwischenablage kopiert.')}catch(e){x.select();xm('Kopieren nicht erlaubt – Text ist markiert, bitte manuell kopieren.')}});
+const doImport=txt=>{try{const n=importCode(txt);xm(n?`${n} Einträge übernommen.`:'Nichts Neues – dein Stand war schon gleich oder weiter.')}catch(e){xm('Das sieht nicht nach einem gültigen Sicherungscode aus.')}};
+on('#xi',()=>{const v=$('#xt').value;if(!v.trim()){xm('Erst einen Code einfügen.');return}doImport(v)});
+if(window.PWA){$('#xd').hidden=false;$('#xfl').hidden=false;
+ on('#xd',()=>{const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([exportCode()],{type:'text/plain'}));a.download=`funkmorse-fortschritt-${ds}.txt`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);xm('Datei gespeichert.')});
+ $('#xf').onchange=async e=>{const f=e.target.files[0];if(f)doImport(await f.text());e.target.value=''}}
+addEventListener('pointerdown',()=>{acted=true},{capture:true});
+const field=t=>t&&(t.tagName==='INPUT'&&t.type==='text'||t.tagName==='TEXTAREA');
+addEventListener('keydown',e=>{acted=true;if(field(e.target)||e.ctrlKey||e.metaKey||e.altKey)return;const m=mode();
+ if(m==='taste'&&e.code==='Space'){e.preventDefault();if(!e.repeat)tOn();return}
+ if(m==='quiz'&&/^[1-4]$/.test(e.key)){$$('#op button')[+e.key-1]?.click();return}
+ if(m==='karten'){if(e.code==='Space'){e.preventDefault();($('#flip')||$('#yes'))?.click()}else if(e.key==='1')$('#no')?.click();else if(e.key==='2')$('#yes')?.click();return}
+ if(m==='hoeren'&&H.sub==='z'){const b=$$('#hk button').find(x=>x.dataset.c===keyOf(e.key));if(b){e.preventDefault();b.click()}else if(e.key==='Enter')$('#hp')?.click()}});
+document.addEventListener('selectstart',e=>{if(mode()==='taste'&&!field(e.target))e.preventDefault()});
+addEventListener('keyup',e=>{if(mode()==='taste'&&e.code==='Space'&&!field(e.target)){e.preventDefault();tOff()}});
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(SYS[h]&&h!==S.sys){S.sys=h;save();render()}});
+{const h=location.hash.slice(1);if(SYS[h])S.sys=h}
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
+</body>
